@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-18T13:49:57.883Z",
+  "command": "node skills/co2-growth-dynamics/scripts/analyze.mjs --input data/mauna-loa-co2-1958-2020.csv --site site --manifest workflow/run-manifest.json",
+  "skill": {
+    "name": "co2-growth-dynamics",
+    "definition": "skills/co2-growth-dynamics/SKILL.md",
+    "definitionSha256": "165678728ff167a6b41e45c788e3861b72e1f8c4735abcd5f313cf87fa46c638",
+    "methods": "skills/co2-growth-dynamics/references/methods.md",
+    "methodsSha256": "6fcfa0aa092d46f9fddf7bd7723ba09db098ba918ef7a5d6c406857c64ceb9a4"
+  },
+  "runtime": {
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "input": {
+    "path": "data/mauna-loa-co2-1958-2020.csv",
+    "sha256": "c1a4a970864145940a28225cae288618b156cb32f9a2a1b6606ba7124134febb",
+    "rows": 741,
+    "firstMonth": "1958-03",
+    "lastMonth": "2020-04"
+  },
+  "outputs": [
+    {
+      "path": "data/analysis.json",
+      "bytes": 181160,
+      "sha256": "5fe1e2884589f67738ade5a76f50d4baba0a5ac08309b666c4fdb49ae7eec283"
+    },
+    {
+      "path": "figures/co2-series.svg",
+      "bytes": 25060,
+      "sha256": "a2ac0e4dfebfb107ee5eb770e0e01c7b801471e6639a1a976b539fd39470b524"
+    },
+    {
+      "path": "figures/period-trends.svg",
+      "bytes": 3564,
+      "sha256": "1ce25e5949201bcf60a262e6c07bdfee4d8f4957d0fe5c43b9e36c27809902c0"
+    },
+    {
+      "path": "figures/seasonal-cycle.svg",
+      "bytes": 9060,
+      "sha256": "269bf10565849dc9621dbf19b1b561979504421b11fa9f9fbb769136f165d838"
+    }
+  ],
+  "qualityChecks": [
+    {
+      "id": "valid-row-count",
+      "status": "pass",
+      "detail": "741 unique valid observations parsed."
+    },
+    {
+      "id": "calendar-audit",
+      "status": "pass",
+      "detail": "746 expected months; 5 missing month(s) documented without imputation."
+    },
+    {
+      "id": "trend-window-coverage",
+      "status": "pass",
+      "detail": "Each trend window has at least 180 months and spans at least 18 years."
+    },
+    {
+      "id": "confidence-intervals",
+      "status": "pass",
+      "detail": "Every HAC 95% interval brackets its point estimate."
+    },
+    {
+      "id": "complete-year-only",
+      "status": "pass",
+      "detail": "Annual means, annual growth, and seasonal climatology use complete years only; 2020 has 4 observed months and is excluded from those summaries."
+    }
+  ],
+  "resultSummary": {
+    "adjustedRisePpm": 98.91,
+    "fullRecordSlopePpmPerYear": 1.5767,
+    "latePeriodSlopePpmPerYear": 2.1936,
+    "accelerationPpmPerYear": 1.1413,
+    "seasonalAmplitudePpm": 6.4259
+  }
+}

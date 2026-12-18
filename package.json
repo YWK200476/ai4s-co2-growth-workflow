@@ -1,0 +1,17 @@
+{
+  "name": "ai4s-co2-growth-workflow",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A reproducible AI4S workflow for analyzing Mauna Loa atmospheric CO2 observations.",
+  "scripts": {
+    "analyze": "node skills/co2-growth-dynamics/scripts/analyze.mjs --input data/mauna-loa-co2-1958-2020.csv --site site --manifest workflow/run-manifest.json",
+    "verify": "node scripts/verify.mjs",
+    "serve": "node scripts/serve.mjs site 4173",
+    "check": "npm run analyze && npm run verify"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

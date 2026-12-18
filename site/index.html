@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="基于 Scripps Mauna Loa 月度观测的可复现 CO₂ 趋势、季节循环与增速分析。"
+    />
+    <title>Mauna Loa 大气 CO₂ 增长动力学 | AI4S 可复现工作流</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%230d716c%22/><path d=%22M10 44C19 39 25 42 32 34S46 19 54 14%22 fill=%22none%22 stroke=%22%23f7f1e6%22 stroke-width=%226%22 stroke-linecap=%22round%22/></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="返回页面顶部">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path d="M4 27c6-3 8 0 13-6S24 9 32 6" /></svg>
+        </span>
+        <span>
+          <strong>CO₂ / WORKFLOW</strong>
+          <small>AI for Science</small>
+        </span>
+      </a>
+      <nav aria-label="章节导航">
+        <a href="#explore">交互观测</a>
+        <a href="#trends">趋势加速</a>
+        <a href="#seasonality">季节循环</a>
+        <a href="#methods">方法</a>
+      </nav>
+      <a class="repo-link" href="#reproduce">复现项目 <span aria-hidden="true">↘</span></a>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> REPRODUCIBLE EARTH OBSERVATION</p>
+          <h1>从基林曲线读懂<br /><em>大气 <span class="title-tail">CO₂ 的增长</span></em></h1>
+          <p class="hero-lead">
+            一项从原始月度观测出发的可复现分析：在 1958–2020 年的 Mauna Loa 记录中，量化长期趋势、
+            季节循环及其变化，并把不确定性保留在每一个结论旁边。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#explore">开始探索数据</a>
+            <a class="button quiet" href="data/analysis.json" download>下载分析 JSON</a>
+          </div>
+          <div class="source-line">
+            <span class="pulse" aria-hidden="true"></span>
+            <span>数据：Scripps CO₂ Program</span>
+            <span>许可：CC BY 4.0</span>
+            <span>741 个有效月值</span>
+          </div>
+        </div>
+        <aside class="hero-visual" aria-label="核心结果摘要">
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="visual-card">
+            <div class="visual-card-head">
+              <span>OBSERVED CHANGE</span>
+              <span>1958—2020</span>
+            </div>
+            <div class="big-number"><span id="hero-rise">−</span><small>ppm</small></div>
+            <p>季节调整浓度的累计升幅</p>
+            <svg id="hero-mini-chart" viewBox="0 0 500 155" role="img" aria-label="CO₂ 长期上升趋势缩略图"></svg>
+            <div class="visual-card-foot">
+              <span><i class="legend-dot raw"></i>月度观测</span>
+              <span><i class="legend-dot adjusted"></i>季节调整</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="kpi-band" aria-label="主要统计结果">
+        <article>
+          <span class="kpi-index">01</span>
+          <p>全记录趋势</p>
+          <strong><span id="kpi-full-trend">−</span><small>ppm/年</small></strong>
+          <span id="kpi-full-ci">HAC 95% 区间加载中</span>
+        </article>
+        <article>
+          <span class="kpi-index">02</span>
+          <p>2000–2019 趋势</p>
+          <strong><span id="kpi-late-trend">−</span><small>ppm/年</small></strong>
+          <span id="kpi-late-ci">相对 1960–1979</span>
+        </article>
+        <article>
+          <span class="kpi-index">03</span>
+          <p>增速增量</p>
+          <strong><span id="kpi-acceleration">−</span><small>ppm/年</small></strong>
+          <span id="kpi-acceleration-note">晚近窗口 − 早期窗口</span>
+        </article>
+        <article>
+          <span class="kpi-index">04</span>
+          <p>季节峰谷振幅</p>
+          <strong><span id="kpi-amplitude">−</span><small>ppm</small></strong>
+          <span id="kpi-season-note">峰值与谷值月份加载中</span>
+        </article>
+      </section>
+
+      <section class="section explore-section" id="explore">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> INTERACTIVE OBSERVATIONS</p>
+            <h2>把时间尺度握在手里</h2>
+          </div>
+          <p>
+            切换原始/季节调整序列并收窄时间窗口。悬停任意月份可读取原始值、调整值与季节残差。
+            当前窗口趋势是用于探索的描述性 OLS；正式结论采用下文的分窗 HAC 区间。
+          </p>
+        </div>
+
+        <div class="explorer">
+          <div class="explorer-toolbar">
+            <div class="segmented" role="group" aria-label="序列显示模式">
+              <button type="button" data-mode="adjusted" class="active" aria-pressed="true">季节调整</button>
+              <button type="button" data-mode="raw" aria-pressed="false">原始月度</button>
+            </div>
+            <div class="range-controls">
+              <label>
+                起始年份
+                <select id="start-year" aria-label="起始年份"></select>
+              </label>
+              <span aria-hidden="true">→</span>
+              <label>
+                结束年份
+                <select id="end-year" aria-label="结束年份"></select>
+              </label>
+            </div>
+            <button type="button" class="text-button" id="reset-range">恢复全记录</button>
+          </div>
+
+          <div class="chart-stage" id="chart-stage">
+            <svg id="co2-chart" viewBox="0 0 1000 500" role="img" aria-labelledby="co2-chart-title co2-chart-desc">
+              <title id="co2-chart-title">Mauna Loa 月度 CO₂ 交互时间序列</title>
+              <desc id="co2-chart-desc">可通过悬停和切换时间范围探索原始及季节调整 CO₂ 浓度。</desc>
+            </svg>
+            <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+          </div>
+
+          <div class="window-readout">
+            <div>
+              <span>当前窗口</span>
+              <strong id="window-range">加载中</strong>
+            </div>
+            <div>
+              <span>有效月值</span>
+              <strong id="window-count">—</strong>
+            </div>
+            <div>
+              <span>描述性趋势</span>
+              <strong id="window-slope">—</strong>
+            </div>
+            <div>
+              <span>调整浓度变化</span>
+              <strong id="window-change">—</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section trends-section" id="trends">
+        <div class="section-heading light">
+          <div>
+            <p class="eyebrow"><span></span> DECENNIAL ACCELERATION</p>
+            <h2>增长并没有匀速发生</h2>
+          </div>
+          <p>
+            三个完整的 20 年窗口显示，季节调整浓度的线性年增速由约 1.05 ppm/年升至 2.19 ppm/年。
+            这不是预测，而是对同一观测记录中三个不重叠窗口的描述性比较。
+          </p>
+        </div>
+
+        <div class="trend-layout">
+          <div class="period-cards" id="period-cards" role="group" aria-label="选择趋势窗口"></div>
+          <div class="trend-detail">
+            <div class="trend-detail-head">
+              <div>
+                <span id="trend-period-label">—</span>
+                <strong><b id="trend-slope">—</b> <small>ppm/年</small></strong>
+              </div>
+              <div class="ci-chip">
+                HAC 95% 区间
+                <b id="trend-ci">—</b>
+              </div>
+            </div>
+            <svg id="period-trend-chart" viewBox="0 0 760 330" role="img" aria-label="各窗口趋势及 95% 置信区间"></svg>
+            <div class="trend-detail-foot">
+              <span>每十年：<b id="trend-per-decade">—</b></span>
+              <span>窗口末对比初：<b id="trend-total-change">—</b></span>
+              <span>拟合优度 R²：<b id="trend-r2">—</b></span>
+              <span>HAC 滞后：<b id="trend-lag">—</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="acceleration-callout">
+          <div class="callout-number">+<span id="callout-difference">—</span></div>
+          <div>
+            <strong>ppm/年</strong>
+            <p>
+              2000–2019 相对 1960–1979 的趋势增量；差异的 HAC 95% 区间为
+              <span id="callout-ci">—</span> ppm/年。
+            </p>
+          </div>
+          <div class="callout-arrow" aria-hidden="true">↗</div>
+        </div>
+      </section>
+
+      <section class="section growth-section" aria-labelledby="growth-title">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow"><span></span> TWELVE-MONTH CHANGE</p>
+            <h2 id="growth-title">把趋势拆成逐年增量</h2>
+          </div>
+          <p>每年由 12 个“当月减去年同月”的季节调整差值求平均；仅保留 12 个月均有效的完整年份。</p>
+        </div>
+        <div class="growth-card">
+          <svg id="growth-chart" viewBox="0 0 1000 360" role="img" aria-label="季节调整 CO₂ 的年度 12 个月增量"></svg>
+          <div class="growth-note">2020 年仅观测 4 个月，不参与年度增量计算。</div>
+        </div>
+      </section>
+
+      <section class="section season-section" id="seasonality">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> SEASONAL PULSE</p>
+            <h2>每年都在呼吸的 6 ppm 摆动</h2>
+          </div>
+          <p>
+            残差定义为“原始值减季节调整值”。在完整日历年中按月平均，5 月达到峰值，10 月降至谷值；
+            选择不同年代可观察峰谷振幅的变化。
+          </p>
+        </div>
+        <div class="season-card">
+          <div class="season-toolbar">
+            <div class="segmented dark-on-light" id="season-periods" role="group" aria-label="选择季节循环时期"></div>
+            <div class="season-stat">
+              <span>峰谷振幅</span>
+              <strong><b id="season-amplitude">—</b> ppm</strong>
+            </div>
+            <div class="season-stat">
+              <span>峰值 / 谷值</span>
+              <strong id="season-extremes">—</strong>
+            </div>
+          </div>
+          <svg id="season-chart" viewBox="0 0 1000 400" role="img" aria-label="所选年代的月平均季节残差及最小最大范围"></svg>
+        </div>
+      </section>
+
+      <section class="section methods-section" id="methods">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> WORKFLOW & METHODS</p>
+            <h2>从观测到结论的可追踪路径</h2>
+          </div>
+          <p>项目把研究约定写进自建 SKILL，再由同一个命令生成数据、图形和审计清单。</p>
+        </div>
+
+        <div class="method-grid">
+          <article class="method-card">
+            <span>01</span>
+            <h3>输入与审计</h3>
+            <p>校验表头、月份唯一性、数值范围与时间顺序；不插值、不填补。审计记录显示应有 746 个月，实有 741 个月，明确列出 5 个缺失月份。</p>
+          </article>
+          <article class="method-card">
+            <span>02</span>
+            <h3>趋势与不确定性</h3>
+            <p>对季节调整浓度做 OLS，并用 Newey–West HAC 标准误处理序列相关。区间是大样本正态近似，不包含测量误差或结构调整不确定性。</p>
+          </article>
+          <article class="method-card">
+            <span>03</span>
+            <h3>季节循环</h3>
+            <p>用原始值与源数据季节调整值之差构造残差，只使用 12 个月齐全的年份。峰谷振幅是最高月均值与最低月均值之差，不是半振幅。</p>
+          </article>
+          <article class="method-card">
+            <span>04</span>
+            <h3>完整年份规则</h3>
+            <p>年度均值、年度 12 个月增量和季节气候态都排除不完整年份。2020 年只有 1–4 月数据，因此只在月序列与全记录趋势中出现。</p>
+          </article>
+        </div>
+
+        <div class="method-caution">
+          <div aria-hidden="true">!</div>
+          <p>
+            <strong>解释边界</strong>
+            Mauna Loa 是单站点记录；本分析描述该记录的长期变化及模型内统计不确定性，不单独给出全球空间代表性、因果归因或未来预测。
+          </p>
+        </div>
+      </section>
+
+      <section class="section reproduce-section" id="reproduce">
+        <div class="reproduce-copy">
+          <p class="eyebrow"><span></span> REPRODUCE THIS ANALYSIS</p>
+          <h2>一条命令，复跑整条工作流</h2>
+          <p>
+            SKILL 规定了输入契约、分析步骤、解释边界和质量门禁；脚本生成交互报告所需的 JSON、三张静态 SVG
+            与含 SHA-256 的调用清单。
+          </p>
+          <div class="artifact-links">
+            <a href="figures/co2-series.svg" target="_blank" rel="noreferrer">长期序列.svg</a>
+            <a href="figures/period-trends.svg" target="_blank" rel="noreferrer">分窗趋势.svg</a>
+            <a href="figures/seasonal-cycle.svg" target="_blank" rel="noreferrer">季节循环.svg</a>
+            <a href="data/analysis.json" download>完整结果.json</a>
+          </div>
+        </div>
+        <div class="terminal-card">
+          <div class="terminal-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+          <pre><code><span class="prompt">PS&gt;</span> node skills/co2-growth-dynamics/scripts/analyze.mjs `
+  --input data/mauna-loa-co2-1958-2020.csv `
+  --site site `
+  --manifest workflow/run-manifest.json
+
+<span class="prompt">PS&gt;</span> npm run verify
+
+<span class="ok">✓</span> 741 valid monthly observations
+<span class="ok">✓</span> 5 missing months documented
+<span class="ok">✓</span> HAC windows & output hashes verified</code></pre>
+        </div>
+      </section>
+
+      <section class="citation-strip" aria-label="引用信息">
+        <span>数据与文献</span>
+        <p>
+          Scripps CO₂ Program，Mauna Loa 月度观测（CC BY 4.0）；Keeling et al. (1976),
+          <a href="https://doi.org/10.1111/j.2153-3490.1976.tb00701.x" target="_blank" rel="noreferrer">Tellus 28(6), 538–551</a>。
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>CO₂ / WORKFLOW</strong>
+        <span>一个可审阅、可重跑、可发布的 AI4S 分析项目。</span>
+      </div>
+      <div>
+        <span>结果生成于 <time id="generated-time">—</time></span>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
+    </footer>
+
+    <div class="load-error" id="load-error" role="alert" hidden>
+      分析数据加载失败。请通过本地静态服务器访问，或在终端运行 <code>npm run serve</code>。
+    </div>
+    <noscript><div class="load-error">交互图表需要启用 JavaScript；静态 SVG 与 JSON 下载仍可直接使用。</div></noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
